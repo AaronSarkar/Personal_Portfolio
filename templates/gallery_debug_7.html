@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery Debug Test - Project 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .debug-box {
+            background: #f0f0f0;
+            border: 2px solid #ccc;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-2xl font-bold mb-4">Gallery Debug Test - Project 7 (CNN)</h1>
+    
+    <div class="debug-box">
+        <h2>Debug Output:</h2>
+        <div id="debug-output" style="height: 200px; overflow-y: scroll; background: white; padding: 10px; border: 1px solid #ddd;"></div>
+    </div>
+
+    <!-- Simplified Gallery -->
+    <div class="bg-white rounded-xl shadow-lg p-6 max-w-2xl">
+        <h3 class="text-xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-images mr-2 text-purple-600"></i>Test Gallery
+        </h3>
+        
+        <div class="relative">
+            <div id="gallery-container-7" class="h-96 bg-white rounded-lg overflow-hidden relative border-2 border-blue-300">
+                <img src="/static/images/convolution_1.jpg" alt="CNN - Image 1" 
+                     class="gallery-image-7 absolute inset-0 w-full h-full object-contain transition-opacity duration-300 opacity-100" 
+                     data-index="0">
+                <img src="/static/images/convolution_2.jpg" alt="CNN - Image 2" 
+                     class="gallery-image-7 absolute inset-0 w-full h-full object-contain transition-opacity duration-300 opacity-0" 
+                     data-index="1">
+                <img src="/static/images/ironbot_3.jpg" alt="CNN - Image 3" 
+                     class="gallery-image-7 absolute inset-0 w-full h-full object-contain transition-opacity duration-300 opacity-0" 
+                     data-index="2">
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <button id="prev-btn-7" class="absolute left-2 top-1/2 transform -translate-y-1/2 bg-red-500 hover:bg-red-600 text-white p-3 rounded-full transition duration-200 z-20 text-lg">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button id="next-btn-7" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-red-500 hover:bg-red-600 text-white p-3 rounded-full transition duration-200 z-20 text-lg">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            
+            <!-- Gallery Dots -->
+            <div class="flex justify-center mt-4 space-x-2">
+                <button class="gallery-dot-7 w-4 h-4 rounded-full transition duration-200 bg-purple-600" data-index="0"></button>
+                <button class="gallery-dot-7 w-4 h-4 rounded-full transition duration-200 bg-gray-300" data-index="1"></button>
+                <button class="gallery-dot-7 w-4 h-4 rounded-full transition duration-200 bg-gray-300" data-index="2"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addDebug(message) {
+            console.log(message);
+            const output = document.getElementById('debug-output');
+            const div = document.createElement('div');
+            div.textContent = new Date().toLocaleTimeString() + ': ' + message;
+            output.appendChild(div);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebug('DOM loaded, starting gallery test for project 7...');
+            
+            const projectId = '7';
+            const images = document.querySelectorAll('.gallery-image-' + projectId);
+            const dots = document.querySelectorAll('.gallery-dot-' + projectId);
+            const prevBtn = document.getElementById('prev-btn-' + projectId);
+            const nextBtn = document.getElementById('next-btn-' + projectId);
+            const galleryContainer = document.getElementById('gallery-container-' + projectId);
+            let currentIndex = 0;
+
+            addDebug('Project ID: ' + projectId);
+            addDebug('Found ' + images.length + ' images');
+            addDebug('Found ' + dots.length + ' dots');
+            addDebug('Prev button found: ' + (prevBtn ? 'YES' : 'NO'));
+            addDebug('Next button found: ' + (nextBtn ? 'YES' : 'NO'));
+            addDebug('Gallery container found: ' + (galleryContainer ? 'YES' : 'NO'));
+
+            // Test if images load correctly
+            images.forEach((img, i) => {
+                img.onload = function() {
+                    addDebug('Image ' + i + ' loaded successfully: ' + img.src);
+                };
+                img.onerror = function() {
+                    addDebug('ERROR: Image ' + i + ' failed to load: ' + img.src);
+                };
+            });
+
+            if (prevBtn) {
+                addDebug('Prev button ID: ' + prevBtn.id);
+                const rect = prevBtn.getBoundingClientRect();
+                addDebug('Prev button position: ' + rect.left + ',' + rect.top + ' size: ' + rect.width + 'x' + rect.height);
+            }
+            if (nextBtn) {
+                addDebug('Next button ID: ' + nextBtn.id);
+                const rect = nextBtn.getBoundingClientRect();
+                addDebug('Next button position: ' + rect.left + ',' + rect.top + ' size: ' + rect.width + 'x' + rect.height);
+            }
+
+            function showImage(index) {
+                addDebug('Switching to image ' + index);
+                
+                // Hide all images
+                images.forEach((img, i) => {
+                    img.classList.remove('opacity-100');
+                    img.classList.add('opacity-0');
+                });
+                
+                // Show current image
+                if (images[index]) {
+                    images[index].classList.remove('opacity-0');
+                    images[index].classList.add('opacity-100');
+                    addDebug('Image ' + index + ' shown');
+                }
+                
+                // Update dots
+                dots.forEach((dot, i) => {
+                    dot.classList.remove('bg-purple-600');
+                    dot.classList.add('bg-gray-300');
+                });
+                if (dots[index]) {
+                    dots[index].classList.remove('bg-gray-300');
+                    dots[index].classList.add('bg-purple-600');
+                }
+                
+                currentIndex = index;
+            }
+
+            function nextImage() {
+                const newIndex = (currentIndex + 1) % images.length;
+                addDebug('Next: ' + currentIndex + ' -> ' + newIndex);
+                showImage(newIndex);
+            }
+
+            function prevImage() {
+                const newIndex = (currentIndex - 1 + images.length) % images.length;
+                addDebug('Prev: ' + currentIndex + ' -> ' + newIndex);
+                showImage(newIndex);
+            }
+
+            // Event listeners with detailed logging
+            if (nextBtn) {
+                addDebug('Adding next button click listener');
+                nextBtn.addEventListener('click', function(e) {
+                    addDebug('NEXT BUTTON CLICKED! Event: ' + e.type);
+                    e.preventDefault();
+                    e.stopPropagation();
+                    nextImage();
+                });
+            }
+            
+            if (prevBtn) {
+                addDebug('Adding prev button click listener');
+                prevBtn.addEventListener('click', function(e) {
+                    addDebug('PREV BUTTON CLICKED! Event: ' + e.type);
+                    e.preventDefault();
+                    e.stopPropagation();
+                    prevImage();
+                });
+            }
+            
+            // Dot navigation
+            dots.forEach((dot, index) => {
+                addDebug('Adding click listener to dot ' + index);
+                dot.addEventListener('click', function(e) {
+                    addDebug('DOT ' + index + ' CLICKED!');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showImage(index);
+                });
+            });
+
+            // Manual test buttons
+            const testDiv = document.createElement('div');
+            testDiv.className = 'mt-4 space-x-2';
+            testDiv.innerHTML = `
+                <button onclick="addDebug('Manual next test'); nextImage();" class="bg-green-500 text-white px-4 py-2 rounded">Manual Next</button>
+                <button onclick="addDebug('Manual prev test'); prevImage();" class="bg-green-500 text-white px-4 py-2 rounded">Manual Prev</button>
+            `;
+            galleryContainer.parentNode.appendChild(testDiv);
+            
+            // Make functions global for manual testing
+            window.nextImage = nextImage;
+            window.prevImage = prevImage;
+            window.addDebug = addDebug;
+
+            addDebug('Gallery setup complete for project 7!');
+        });
+    </script>
+</body>
+</html>

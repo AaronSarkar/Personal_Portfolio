@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple 3D Test</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; }
+        #info { padding: 20px; background: #f0f0f0; }
+        #container { width: 100%; height: 400px; background: #fff; }
+        .status { margin: 5px 0; padding: 5px; background: white; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h2>3D Model Loading Diagnostics</h2>
+        <div id="status"></div>
+    </div>
+    <div id="container"></div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.158.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.158.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        const statusDiv = document.getElementById('status');
+        function log(message, type = 'info') {
+            console.log(message);
+            const div = document.createElement('div');
+            div.className = 'status';
+            div.style.background = type === 'error' ? '#ffebee' : type === 'success' ? '#e8f5e8' : '#fff';
+            div.textContent = message;
+            statusDiv.appendChild(div);
+        }
+
+        log('Starting diagnostics...');
+        log('THREE.js version: ' + THREE.REVISION);
+
+        const container = document.getElementById('container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf0f0f0);
+
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(3, 3, 3);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+
+        // Controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+
+        // Test basic rendering first
+        const testGeometry = new THREE.BoxGeometry(1, 1, 1);
+        const testMaterial = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+        const testCube = new THREE.Mesh(testGeometry, testMaterial);
+        scene.add(testCube);
+        log('✓ Basic 3D rendering working');
+
+        // Test model loading
+        const loader = new GLTFLoader();
+        
+        // Setup DRACO loader for compressed models
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+        loader.setDRACOLoader(dracoLoader);
+        
+        log('✓ DRACO loader configured');
+        log('Attempting to load plant_box_project.glb...');
+
+        fetch('/static/models/plant_box_project.glb')
+            .then(response => {
+                log(`File fetch status: ${response.status} (${response.statusText})`);
+                log(`File size: ${response.headers.get('content-length')} bytes`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                log(`✓ File downloaded successfully (${blob.size} bytes)`);
+                const url = URL.createObjectURL(blob);
+                
+                loader.load(
+                    url,
+                    function (gltf) {
+                        log('✓ GLB file parsed successfully!', 'success');
+                        scene.remove(testCube); // Remove test cube
+                        
+                        const model = gltf.scene;
+                        scene.add(model);
+                        
+                        // Center and scale
+                        const box = new THREE.Box3().setFromObject(model);
+                        const center = box.getCenter(new THREE.Vector3());
+                        const size = box.getSize(new THREE.Vector3());
+                        
+                        model.position.sub(center);
+                        const maxDim = Math.max(size.x, size.y, size.z);
+                        if (maxDim > 0) {
+                            model.scale.setScalar(2 / maxDim);
+                        }
+                        
+                        log(`Model size: ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)}`);
+                        log('✓ Model loaded and positioned!', 'success');
+                        
+                        URL.revokeObjectURL(url);
+                    },
+                    function (progress) {
+                        log(`Loading progress: ${Math.round(progress.loaded / progress.total * 100)}%`);
+                    },
+                    function (error) {
+                        log(`✗ GLB parsing failed: ${error.message}`, 'error');
+                        URL.revokeObjectURL(url);
+                    }
+                );
+            })
+            .catch(error => {
+                log(`✗ File fetch failed: ${error.message}`, 'error');
+            });
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            testCube.rotation.y += 0.01;
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        log('Diagnostics complete. Check results above.');
+    </script>
+</body>
+</html>

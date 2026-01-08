@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Model Debug</title>
+    <script src="https://unpkg.com/three@0.144.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.144.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://unpkg.com/three@0.144.0/examples/js/loaders/DRACOLoader.js"></script>
+    <script src="https://unpkg.com/three@0.144.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        .debug-container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 2px solid #ccc; }
+        .three-container { width: 100%; height: 400px; background: #f0f0f0; border: 1px solid #000; }
+        .preview-container { width: 100%; height: 400px; background-size: cover; background-position: center; position: relative; cursor: pointer; border: 2px solid blue; }
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: white; }
+        .hidden { display: none !important; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 4px solid #007acc; white-space: pre-wrap; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>3D Model Loading Debug</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Basic Three.js Setup</h2>
+            <div id="basic-test" class="three-container"></div>
+            <button onclick="testBasicThree()">Test Basic Three.js</button>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: GLTF Model Loading</h2>
+            <div id="model-test" class="three-container"></div>
+            <button onclick="testModelLoading()">Test Model Loading</button>
+            <div>Model path: /static/models/mte_380_project.glb</div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: Project 1 Preview Click Simulation</h2>
+            <div id="image-preview-1" class="preview-container" style="background-image: url('/static/images/mte_380_image.jpg');">
+                <div class="overlay">
+                    <div>Click to load 3D model (Project 1)</div>
+                </div>
+            </div>
+            <div id="three-container-1" class="three-container hidden"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 4: Project 3 Preview Click Simulation</h2>
+            <div id="image-preview-3" class="preview-container" style="background-image: url('/static/images/plant_box_image.jpg');">
+                <div class="overlay">
+                    <div>Click to load 3D model (Project 3)</div>
+                </div>
+            </div>
+            <div id="three-container-3" class="three-container hidden"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Debug Log</h2>
+            <div id="log" class="log">Debug messages will appear here...\n</div>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            console.log(message);
+        }
+
+        function clearLog() {
+            document.getElementById('log').textContent = 'Debug messages will appear here...\n';
+        }
+
+        // Test 1: Basic Three.js
+        function testBasicThree() {
+            log('Testing basic Three.js setup...');
+            try {
+                const container = document.getElementById('basic-test');
+                container.innerHTML = '';
+                
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xf8f9fa);
+                
+                const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(container.offsetWidth, container.offsetHeight);
+                container.appendChild(renderer.domElement);
+                
+                // Add a simple cube
+                const geometry = new THREE.BoxGeometry();
+                const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+                const cube = new THREE.Mesh(geometry, material);
+                scene.add(cube);
+                
+                camera.position.z = 5;
+                
+                function animate() {
+                    requestAnimationFrame(animate);
+                    cube.rotation.x += 0.01;
+                    cube.rotation.y += 0.01;
+                    renderer.render(scene, camera);
+                }
+                animate();
+                
+                log('✓ Basic Three.js test successful');
+            } catch (error) {
+                log('✗ Basic Three.js test failed: ' + error.message);
+            }
+        }
+
+        // Test 2: GLTF Model Loading
+        function testModelLoading() {
+            log('Testing GLTF model loading...');
+            try {
+                const container = document.getElementById('model-test');
+                container.innerHTML = '';
+                
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xf8f9fa);
+                
+                const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(container.offsetWidth, container.offsetHeight);
+                container.appendChild(renderer.domElement);
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                scene.add(ambientLight);
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                scene.add(directionalLight);
+                
+                // Controls
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+                
+                // DRACO Loader
+                const dracoLoader = new THREE.DRACOLoader();
+                dracoLoader.setDecoderPath('https://unpkg.com/three@0.144.0/examples/js/libs/draco/');
+                
+                // GLTF Loader
+                const gltfLoader = new THREE.GLTFLoader();
+                gltfLoader.setDRACOLoader(dracoLoader);
+                
+                log('Attempting to load: /static/models/mte_380_project.glb');
+                
+                gltfLoader.load(
+                    '/static/models/mte_380_project.glb',
+                    function(gltf) {
+                        log('✓ Model loaded successfully');
+                        scene.add(gltf.scene);
+                        
+                        // Center the model
+                        const box = new THREE.Box3().setFromObject(gltf.scene);
+                        const center = box.getCenter(new THREE.Vector3());
+                        gltf.scene.position.sub(center);
+                        
+                        // Position camera
+                        const size = box.getSize(new THREE.Vector3()).length();
+                        camera.position.set(0, 0, size * 1.5);
+                        controls.update();
+                        
+                        function animate() {
+                            requestAnimationFrame(animate);
+                            controls.update();
+                            renderer.render(scene, camera);
+                        }
+                        animate();
+                    },
+                    function(progress) {
+                        log(`Loading progress: ${Math.round((progress.loaded / progress.total) * 100)}%`);
+                    },
+                    function(error) {
+                        log('✗ Model loading failed: ' + error.message);
+                        log('Error details: ' + JSON.stringify(error, null, 2));
+                    }
+                );
+                
+            } catch (error) {
+                log('✗ Model loading test failed: ' + error.message);
+            }
+        }
+
+        // Test 3 & 4: Project simulation
+        function setupProjectTest(projectId, modelPath) {
+            const imagePreview = document.getElementById(`image-preview-${projectId}`);
+            const container = document.getElementById(`three-container-${projectId}`);
+            
+            if (!imagePreview || !container) {
+                log(`✗ Project ${projectId}: Missing elements`);
+                return;
+            }
+            
+            log(`Setting up project ${projectId} click handler`);
+            
+            imagePreview.addEventListener('click', function() {
+                log(`✓ Project ${projectId}: Preview clicked!`);
+                imagePreview.classList.add('hidden');
+                container.classList.remove('hidden');
+                loadModelForProject(projectId, modelPath, container);
+            });
+        }
+
+        function loadModelForProject(projectId, modelPath, container) {
+            log(`Loading model for project ${projectId}: ${modelPath}`);
+            
+            try {
+                container.innerHTML = '';
+                
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xf8f9fa);
+                
+                const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(container.offsetWidth, container.offsetHeight);
+                container.appendChild(renderer.domElement);
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                scene.add(ambientLight);
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                scene.add(directionalLight);
+                
+                // Controls
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                
+                // DRACO Loader
+                const dracoLoader = new THREE.DRACOLoader();
+                dracoLoader.setDecoderPath('https://unpkg.com/three@0.144.0/examples/js/libs/draco/');
+                
+                // GLTF Loader
+                const gltfLoader = new THREE.GLTFLoader();
+                gltfLoader.setDRACOLoader(dracoLoader);
+                
+                gltfLoader.load(
+                    modelPath,
+                    function(gltf) {
+                        log(`✓ Project ${projectId}: Model loaded successfully`);
+                        scene.add(gltf.scene);
+                        
+                        // Center and scale
+                        const box = new THREE.Box3().setFromObject(gltf.scene);
+                        const center = box.getCenter(new THREE.Vector3());
+                        gltf.scene.position.sub(center);
+                        
+                        const size = box.getSize(new THREE.Vector3()).length();
+                        camera.position.set(0, 0, size * 1.5);
+                        
+                        function animate() {
+                            requestAnimationFrame(animate);
+                            controls.update();
+                            renderer.render(scene, camera);
+                        }
+                        animate();
+                    },
+                    function(progress) {
+                        log(`Project ${projectId} loading: ${Math.round((progress.loaded / progress.total) * 100)}%`);
+                    },
+                    function(error) {
+                        log(`✗ Project ${projectId}: Model loading failed: ${error.message}`);
+                    }
+                );
+            } catch (error) {
+                log(`✗ Project ${projectId}: Setup failed: ${error.message}`);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Debug page loaded');
+            log('Three.js version: ' + THREE.REVISION);
+            
+            // Setup project tests
+            setupProjectTest(1, '/static/models/mte_380_project.glb');
+            setupProjectTest(3, '/static/models/plant_box_project.glb');
+        });
+    </script>
+</body>
+</html>
