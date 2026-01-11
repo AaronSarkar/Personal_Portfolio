@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Following Robot With Camera - Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js with better compatibility -->
+    <script src="https://unpkg.com/three@0.144.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.144.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://unpkg.com/three@0.144.0/examples/js/loaders/DRACOLoader.js"></script>
+    <script src="https://unpkg.com/three@0.144.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .three-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-white text-xl font-bold">
+                        <i class="fas fa-code mr-2"></i>Aaron's Portfolio
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-white hover:text-gray-200 transition duration-200">
+                        <i class="fas fa-home mr-1"></i>Home
+                    </a>
+                    <a href="#contact" class="text-white hover:text-gray-200 transition duration-200">
+                        <i class="fas fa-envelope mr-1"></i>Contact
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Back Button -->
+                <div class="mb-8">
+                    <a href="index.html" class="text-purple-600 hover:text-purple-700 transition duration-200">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Portfolio
+                    </a>
+                </div>
+
+                <!-- Project Header -->
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl font-bold text-gray-900 mb-4">Line Following Robot With Camera</h1>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto">A detailed 3D mechanical design showcasing advanced CAD modeling techniques.</p>
+                </div>
+
+                <!-- Project Content -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Left Side: 3D Model, Gallery -->
+                    <div class="order-2 lg:order-1">
+                        <!-- 3D Model Container -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-cube mr-2 text-purple-600"></i>Interactive 3D Model
+                            </h3>
+                            <!-- Image preview overlay -->
+                            <div id="image-preview-1" class="three-container relative bg-cover bg-center" 
+                                 style="background-image: url('static/images/mte_380_image.jpg'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center rounded-xl">
+                                    <div class="text-center text-white">
+                                        <i class="fas fa-play-circle text-6xl mb-4 opacity-80"></i>
+                                        <p class="text-lg font-medium">Click to load 3D model</p>
+                                        <p class="text-sm opacity-75">Interactive 3D viewer</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="three-container-1" class="three-container hidden"></div>
+                            <div class="mt-4 text-sm text-gray-600">
+                                <i class="fas fa-mouse mr-2"></i>Click and drag to rotate • Scroll to zoom
+                            </div>
+                        </div>
+
+                        <!-- Project Gallery -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-images mr-2 text-purple-600"></i>Project Gallery
+                            </h3>
+                            <!-- Gallery Container -->
+                            <div class="relative">
+                                <div id="gallery-container-1" class="h-96 bg-white rounded-lg overflow-hidden relative">
+                                    <img src="static/images/mte_380_image.jpg" alt="Line Following Robot With Camera - Image 1" 
+                                         class="gallery-image-1 absolute inset-0 w-full h-full object-contain transition-opacity duration-300 opacity-100" 
+                                         data-index="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Project Details -->
+                    <div class="order-1 lg:order-2">
+                        <!-- Project Description -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-info-circle mr-2 text-purple-600"></i>Project Description
+                            </h3>
+                            <div class="text-gray-600 leading-relaxed">
+                                <p>This project involved designing and building an autonomous line-following robot equipped with computer vision capabilities. The objective of the robot was to pick up and rescue a lego figure situated on an obstacle course. The robot uses a Raspberry Pi for processing, OpenCV for image recognition, and custom mechanical components designed in SolidWorks. The system required integration of mechanical design (my work), embedded programming, and computer vision algorithms to create a fully autonomous navigation system.</p>
+                            </div>
+                        </div>
+
+                        <!-- Technologies Used -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-tools mr-2 text-purple-600"></i>Technologies Used
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-blue-50 text-blue-800 px-4 py-2 rounded-lg text-center font-medium">SolidWorks</div>
+                                <div class="bg-blue-50 text-blue-800 px-4 py-2 rounded-lg text-center font-medium">RaspBerry PI</div>
+                                <div class="bg-blue-50 text-blue-800 px-4 py-2 rounded-lg text-center font-medium">OpenCV</div>
+                            </div>
+                        </div>
+
+                        <!-- Project Links -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-link mr-2 text-purple-600"></i>Project Links
+                            </h3>
+                            <div class="space-y-3">
+                                <a href="https://github.com/yourusername/cad-project-1" target="_blank" 
+                                   class="flex items-center justify-between bg-gray-50 hover:bg-gray-100 p-4 rounded-lg transition duration-200">
+                                    <div class="flex items-center">
+                                        <i class="fab fa-github text-2xl text-gray-700 mr-3"></i>
+                                        <span class="font-medium text-gray-900">View Source Code</span>
+                                    </div>
+                                    <i class="fas fa-external-link-alt text-gray-400"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Key Features -->
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-900 mb-4">
+                                <i class="fas fa-star mr-2 text-purple-600"></i>Key Features
+                            </h3>
+                            <ul class="space-y-3 text-gray-600">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-green-500 mr-3"></i>
+                                    Advanced mechanical design and integration
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-green-500 mr-3"></i>
+                                    Embedded systems and sensor integration
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-green-500 mr-3"></i>
+                                    Control systems and automation
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-green-500 mr-3"></i>
+                                    Hardware-software integration
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2026 My Portfolio. Built with HTML, CSS, and JavaScript.</p>
+            <div class="mt-4 space-x-4">
+                <a href="https://github.com/AaronSarkar" target="_blank" class="text-gray-400 hover:text-white transition duration-200">
+                    <i class="fab fa-github text-xl"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/aaron-sarkar-3b59b31b7" target="_blank" class="text-gray-400 hover:text-white transition duration-200">
+                    <i class="fab fa-linkedin text-xl"></i>
+                </a>
+                <a href="mailto:aaronintisersarkar@gmail.com" class="text-gray-400 hover:text-white transition duration-200">
+                    <i class="fas fa-envelope text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 3D Model Loader Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const projectId = 1;
+            const container = document.getElementById('three-container-1');
+            const imagePreview = document.getElementById('image-preview-1');
+            
+            console.log('3D Model script loading for project', projectId);
+            console.log('Container:', container);
+            console.log('Image preview:', imagePreview);
+            
+            if (!container || !imagePreview) {
+                console.error('Missing elements for 3D model loader');
+                return;
+            }
+
+            // Add click handler to load 3D model
+            imagePreview.addEventListener('click', function() {
+                console.log('3D model preview clicked!');
+                imagePreview.classList.add('hidden');
+                container.classList.remove('hidden');
+                init3DViewer();
+            });
+
+            function init3DViewer() {
+                // Scene setup
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xf8f9fa);
+
+                // Camera setup - positioned for good static view
+                const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+                camera.position.set(4, 3, 4); // Slightly closer and better angle
+
+                // Renderer setup
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                container.appendChild(renderer.domElement);
+
+                // Lighting - improved setup for even illumination from all angles
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6); // Increased ambient light
+                scene.add(ambientLight);
+
+                // Main directional light from front-right
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6); // Reduced to balance with more lights
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                scene.add(directionalLight);
+                
+                // Fill light from the left to reduce harsh shadows
+                const fillLight = new THREE.DirectionalLight(0xffffff, 0.4); // Increased fill light
+                fillLight.position.set(-10, 5, 5);
+                scene.add(fillLight);
+
+                // Back light to illuminate the back side when rotated
+                const backLight = new THREE.DirectionalLight(0xffffff, 0.4);
+                backLight.position.set(-5, 5, -10);
+                scene.add(backLight);
+
+                // Top light for even coverage
+                const topLight = new THREE.DirectionalLight(0xffffff, 0.3);
+                topLight.position.set(0, 15, 0);
+                scene.add(topLight);
+
+                // Controls
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+
+                // Initialize with placeholder, then try to load model
+                let model = null;
+                let placeholderGroup = new THREE.Group();
+                
+                // Create placeholder objects
+                const geometry = new THREE.BoxGeometry(2, 2, 2);
+                const material = new THREE.MeshLambertMaterial({ 
+                    color: 0x6366f1,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const cube = new THREE.Mesh(geometry, material);
+                cube.castShadow = true;
+                placeholderGroup.add(cube);
+
+                const sphereGeometry = new THREE.SphereGeometry(0.5, 16, 16);
+                const sphereMaterial = new THREE.MeshLambertMaterial({ color: 0x10b981 });
+                const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+                sphere.position.set(2, 2, 0);
+                sphere.castShadow = true;
+                placeholderGroup.add(sphere);
+
+                const cylinderGeometry = new THREE.CylinderGeometry(0.3, 0.3, 3, 16);
+                const cylinderMaterial = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+                const cylinder = new THREE.Mesh(cylinderGeometry, cylinderMaterial);
+                cylinder.position.set(-2, 0, -1);
+                cylinder.castShadow = true;
+                placeholderGroup.add(cylinder);
+
+                scene.add(placeholderGroup);
+
+                // Try to load the actual model after a delay
+                setTimeout(() => {
+                    if (typeof THREE.GLTFLoader !== 'undefined') {
+                        const dracoLoader = new THREE.DRACOLoader();
+                        dracoLoader.setDecoderPath('https://unpkg.com/three@0.144.0/examples/js/libs/draco/');
+
+                        const gltfLoader = new THREE.GLTFLoader();
+                        gltfLoader.setDRACOLoader(dracoLoader);
+
+                        gltfLoader.load(
+                            'static/models/mte_380_project.glb',
+                            function (gltf) {
+                                console.log('Model loaded successfully');
+                                
+                                // Remove placeholder objects
+                                scene.remove(placeholderGroup);
+                                
+                                // Add the loaded model
+                                model = gltf.scene;
+                                scene.add(model);
+                                
+                                // Center and scale the model
+                                const box = new THREE.Box3().setFromObject(model);
+                                const center = box.getCenter(new THREE.Vector3());
+                                model.position.sub(center);
+                                
+                                // Adjust camera position based on model size
+                                const size = box.getSize(new THREE.Vector3()).length();
+                                const fov = camera.fov * (Math.PI / 180);
+                                const cameraZ = Math.abs(size / 2 / Math.sin(fov / 2)) * 1.2;
+                                camera.position.set(cameraZ * 0.6, cameraZ * 0.4, cameraZ * 0.8);
+                                
+                                controls.update();
+                            },
+                            function (progress) {
+                                console.log('Loading progress:', progress);
+                            },
+                            function (error) {
+                                console.error('Failed to load model:', error);
+                                console.log('Using placeholder objects instead');
+                                // Placeholder is already shown, so nothing to do
+                            }
+                        );
+                    } else {
+                        console.error('THREE.GLTFLoader not available');
+                        console.log('Using placeholder objects');
+                    }
+                }, 500); // Wait 500ms for libraries to load
+
+                // Animation loop
+                function animate() {
+                    requestAnimationFrame(animate);
+                    
+                    // Only rotate placeholder objects if they're visible (for loading animation)
+                    if (placeholderGroup.parent) {
+                        placeholderGroup.children[0].rotation.y += 0.005; // cube
+                        placeholderGroup.children[1].rotation.x += 0.01;  // sphere  
+                        placeholderGroup.children[2].rotation.z += 0.008; // cylinder
+                    }
+                    
+                    // No auto-rotation for loaded model - user can control with mouse
+                    
+                    controls.update();
+                    renderer.render(scene, camera);
+                }
+                animate();
+
+                // Handle window resize
+                function handleResize() {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+                
+                window.addEventListener('resize', handleResize);
+            } // End of init3DViewer function
+        });
+    </script>
+
+    <!-- Gallery Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const projectId = 1;
+            console.log('Gallery script started for project:', projectId);
+            
+            // Find gallery elements
+            const container = document.getElementById('gallery-container-' + projectId);
+            if (!container) {
+                console.log('No gallery container found for project', projectId);
+                return;
+            }
+            
+            const images = container.querySelectorAll('.gallery-image-' + projectId);
+            const prevBtn = document.getElementById('prev-btn-' + projectId);
+            const nextBtn = document.getElementById('next-btn-' + projectId);
+            const dots = document.querySelectorAll('.gallery-dot-' + projectId);
+            
+            let currentIndex = 0;
+            
+            console.log('Gallery elements found:');
+            console.log('- Images:', images.length);
+            console.log('- Prev button:', !!prevBtn);
+            console.log('- Next button:', !!nextBtn);
+            console.log('- Dots:', dots.length);
+            
+            if (images.length <= 1) {
+                console.log('Single image gallery, no navigation needed');
+                return;
+            }
+            
+            function showImage(index) {
+                console.log('Showing image', index);
+                
+                // Hide all
+                for (let i = 0; i < images.length; i++) {
+                    images[i].style.opacity = '0';
+                }
+                // Show current
+                images[index].style.opacity = '1';
+                
+                // Update dots
+                for (let i = 0; i < dots.length; i++) {
+                    dots[i].className = 'gallery-dot-' + projectId + ' w-3 h-3 rounded-full transition duration-200 bg-gray-300';
+                }
+                if (dots[index]) {
+                    dots[index].className = 'gallery-dot-' + projectId + ' w-3 h-3 rounded-full transition duration-200 bg-purple-600';
+                }
+                
+                currentIndex = index;
+            }
+            
+            // Next button
+            if (nextBtn) {
+                console.log('Adding click handler to next button');
+                nextBtn.onclick = function(e) {
+                    e.preventDefault();
+                    const next = (currentIndex + 1) % images.length;
+                    console.log('Next clicked: going from', currentIndex, 'to', next);
+                    showImage(next);
+                };
+            }
+            
+            // Prev button
+            if (prevBtn) {
+                console.log('Adding click handler to prev button');
+                prevBtn.onclick = function(e) {
+                    e.preventDefault();
+                    const prev = (currentIndex - 1 + images.length) % images.length;
+                    console.log('Prev clicked: going from', currentIndex, 'to', prev);
+                    showImage(prev);
+                };
+            }
+            
+            // Dots
+            for (let i = 0; i < dots.length; i++) {
+                console.log('Adding click handler to dot', i);
+                dots[i].onclick = function(e) {
+                    e.preventDefault();
+                    console.log('Dot', i, 'clicked');
+                    showImage(i);
+                };
+            }
+            
+            console.log('Gallery setup complete for project', projectId);
+        });
+    </script>
+</body>
+</html>
